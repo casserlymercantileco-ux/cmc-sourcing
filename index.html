@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-title" content="Sourcing">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<title>Sourcing Calculator</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1115; --card:#1a1e26; --card2:#222733; --line:#2d333f;
+  --txt:#f2f4f8; --dim:#8b93a3;
+  --green:#4ade80; --amber:#fbbf24; --red:#f87171; --blue:#5b9bd5;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+body{padding:max(12px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:460px;margin:0 auto}
+
+header{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 14px}
+h1{font-size:15px;font-weight:700;letter-spacing:.02em;margin:0}
+.badge{font-size:10px;color:var(--dim);border:1px solid var(--line);background:var(--card2);
+  padding:3px 7px;border-radius:5px;font-weight:700;letter-spacing:.04em}
+
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--dim);margin:0 0 7px 2px}
+
+.field{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;margin-bottom:12px}
+.inrow{display:flex;align-items:center;gap:7px}
+.dollar{font-size:28px;font-weight:300;color:var(--dim);line-height:1}
+input[type=text].big{flex:1;width:100%;background:transparent;border:0;outline:0;
+  color:var(--txt);font-size:32px;font-weight:600;padding:0;line-height:1.15;
+  font-variant-numeric:tabular-nums;min-width:0}
+input.big::placeholder{color:#434b5a;font-weight:500}
+
+.grid{display:grid;gap:6px;margin-top:11px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g5{grid-template-columns:repeat(5,1fr)}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);
+  border-radius:9px;padding:9px 2px;font-size:13px;font-weight:600;text-align:center;
+  cursor:pointer;font-variant-numeric:tabular-nums;user-select:none}
+.chip:active{background:#2c3342}
+.chip.on{background:#24405c;border-color:#3d6b96;color:#dbe9f7}
+
+.hero{border-radius:16px;padding:15px 16px 14px;margin-bottom:12px;
+  background:var(--card);border:1px solid var(--line);transition:background .12s,border-color .12s}
+.hero-state{font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1.15;
+  color:var(--dim);margin-bottom:2px}
+.hero-num{font-size:52px;font-weight:700;line-height:1.02;letter-spacing:-.025em}
+.hero-cap{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);margin-top:3px}
+.hero-sub{font-size:13px;color:#aab2c0;margin-top:8px;line-height:1.5}
+.hero-sub b{font-weight:700}
+.hero.idle .hero-num{color:#3c4454}
+.hero.idle .hero-state{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.hero.core{background:linear-gradient(170deg,#14301d,#161b20);border-color:#2f6b40}
+.hero.core .hero-state,.hero.core .hero-sub b{color:var(--green)}
+.hero.feed{background:linear-gradient(170deg,#302512,#1a1a1c);border-color:#6b5120}
+.hero.feed .hero-state,.hero.feed .hero-sub b{color:var(--amber)}
+.hero.pass{background:linear-gradient(170deg,#301616,#1a1719);border-color:#6b2c2c}
+.hero.pass .hero-state,.hero.pass .hero-sub b{color:var(--red)}
+.hero.pass .hero-num{color:#c9ced8}
+
+.warn{background:#2a1f10;border:1px solid #5c4418;border-radius:11px;
+  padding:10px 12px;font-size:12.5px;line-height:1.5;color:#f3d79b;
+  margin-bottom:12px;display:none}
+.warn.on{display:block}
+
+.range{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:4px 14px 10px;margin-bottom:12px;display:none}
+.range.on{display:block}
+.rrow{display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;border-bottom:1px solid #252b36}
+.rrow:last-child{border-bottom:0}
+.rname{font-size:14px;font-weight:600}
+.rdays{font-size:11px;color:var(--dim);margin-top:1px}
+.rright{display:flex;align-items:baseline;gap:9px}
+.rprof{font-size:19px;font-weight:700}
+.rmult{font-size:12px;color:var(--dim);min-width:36px;text-align:right}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:0 14px;margin-top:4px}
+summary{list-style:none;cursor:pointer;padding:13px 0;font-size:12px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";float:right;font-weight:400;font-size:15px}
+details[open] summary::after{content:"−"}
+.set{display:flex;align-items:center;justify-content:space-between;
+  padding:8px 0;border-top:1px solid #252b36}
+.set span{font-size:13px;color:var(--dim)}
+.set input{width:84px;background:var(--card2);border:1px solid var(--line);
+  border-radius:8px;padding:7px 9px;font-size:15px;font-weight:600;
+  text-align:right;color:var(--txt);outline:0}
+.note{font-size:11.5px;color:#6b7383;line-height:1.55;padding:11px 0 14px}
+.btn{display:block;width:100%;background:var(--card2);border:1px solid var(--line);
+  color:var(--txt);border-radius:10px;padding:11px;font-size:13px;font-weight:600;
+  margin:10px 0 14px;cursor:pointer;font-family:inherit}
+.btn:active{background:#2c3342}
+.btn.go{background:#1d3a52;border-color:#3d6b96;color:#dbe9f7}
+
+/* setup gate */
+#gate{display:none}
+#gate.on{display:block}
+#app{display:none}
+#app.on{display:block}
+.gate-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.gate-card h2{font-size:17px;margin:0 0 8px}
+.gate-card p{font-size:13px;color:var(--dim);line-height:1.55;margin:0 0 14px}
+textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--txt);padding:11px;font-size:12px;font-family:ui-monospace,Menlo,monospace;
+  min-height:92px;outline:0;resize:vertical}
+.err{color:var(--red);font-size:12.5px;margin-top:8px;display:none}
+.err.on{display:block}
+.ok{color:var(--green);font-size:12.5px;margin-top:8px;display:none}
+.ok.on{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>SOURCING</h1>
+  <span class="badge" id="badge">—</span>
+</header>
+
+<!-- first-run setup -->
+<div id="gate">
+  <div class="gate-card">
+    <h2>Load your numbers</h2>
+    <p>This page ships empty. Paste your setup code below — your rates are saved on this device
+       only and never leave it.</p>
+    <textarea id="code" placeholder="Paste setup code" autocomplete="off" spellcheck="false"></textarea>
+    <div class="err" id="err">That code didn't read. Check you copied all of it.</div>
+    <button class="btn go" id="load">Load</button>
+    <button class="btn" id="manual">Enter them manually instead</button>
+  </div>
+</div>
+
+<!-- calculator -->
+<div id="app">
+  <label for="list">List it at</label>
+  <div class="field">
+    <div class="inrow"><span class="dollar">$</span>
+      <input id="list" class="big" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    <div class="grid g4" id="listChips"></div>
+  </div>
+
+  <div class="hero idle" id="hero">
+    <div class="hero-state" id="hState">Max buy</div>
+    <div class="hero-num" id="hNum">$—</div>
+    <div class="hero-cap" id="hCap"></div>
+    <div class="hero-sub" id="hSub">Enter a list price.</div>
+  </div>
+
+  <label for="cost">Tag price</label>
+  <div class="field">
+    <div class="inrow"><span class="dollar">$</span>
+      <input id="cost" class="big" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+    <div class="grid g5" id="costChips"></div>
+  </div>
+
+  <div class="warn" id="warn"></div>
+
+  <div class="range" id="range">
+    <div class="rrow">
+      <div><div class="rname">Sells unpromoted</div><div class="rdays">0–7 days · no ad fee</div></div>
+      <div class="rright"><span class="rprof" id="pU"></span><span class="rmult" id="mU"></span></div>
+    </div>
+    <div class="rrow">
+      <div><div class="rname">Sells fast</div><div class="rdays">8–45 days</div></div>
+      <div class="rright"><span class="rprof" id="pF"></span><span class="rmult" id="mF"></span></div>
+    </div>
+    <div class="rrow">
+      <div><div class="rname">Expected</div><div class="rdays">91–120 days</div></div>
+      <div class="rright"><span class="rprof" id="pE"></span><span class="rmult" id="mE"></span></div>
+    </div>
+    <div class="rrow">
+      <div><div class="rname">Sells slow</div><div class="rdays">181+ days</div></div>
+      <div class="rright"><span class="rprof" id="pS"></span><span class="rmult" id="mS"></span></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>My numbers</summary>
+    <div class="set"><span>Core target ($ net)</span><input id="sTarget" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Floor / walk-away ($)</span><input id="sFloor" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Shipping charged</span><input id="sShipC" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Label cost</span><input id="sShipL" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Sales tax %</span><input id="sTax" type="text" inputmode="decimal"></div>
+    <div class="set"><span>eBay fee %</span><input id="sFee" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Ad rate % (blended)</span><input id="sAd" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Per-order fee</span><input id="sPof" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Returns + leakage ($)</span><input id="sRet" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Ratio · unpromoted</span><input id="sRU" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Ratio · fast</span><input id="sRF" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Ratio · expected</span><input id="sRE" type="text" inputmode="decimal"></div>
+    <div class="set"><span>Ratio · slow</span><input id="sRS" type="text" inputmode="decimal"></div>
+    <button class="btn" id="copy">Copy my setup code</button>
+    <div class="ok" id="copied">Copied. Keep it somewhere safe.</div>
+    <div class="note">Saved on this device only. Nothing is sent anywhere, and this page holds no
+    numbers of its own — if you clear Safari data, paste your code again.</div>
+  </details>
+</div>
+
+</div>
+<script>
+var KEY='cmc_cfg_v1';
+var LIST_CHIPS=[29.99,39.99,49.99,59.99,69.99,79.99,89.99,99.99];
+var COST_CHIPS=[5,6,7,8,9,10,11,12,13,15,18,20,25];
+var FIELDS={sTarget:'target',sFloor:'floor',sShipC:'shipC',sShipL:'shipL',sTax:'tax',
+            sFee:'fee',sAd:'ad',sPof:'pof',sRet:'ret',
+            sRU:'rUnp',sRF:'rFast',sRE:'rExp',sRS:'rSlow'};
+var C=null;
+var $=function(id){return document.getElementById(id);};
+function money(v){return (v<0?"-":"")+"$"+Math.abs(v).toFixed(2);}
+function store(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+
+function fillFields(){
+  for(var id in FIELDS){ $(id).value = (C[FIELDS[id]]!==undefined && C[FIELDS[id]]!==null) ? C[FIELDS[id]] : ''; }
+}
+function readFields(){
+  for(var id in FIELDS){
+    var v=parseFloat(($(id).value+'').replace(/[^0-9.\-]/g,''));
+    C[FIELDS[id]] = isNaN(v)?0:v;
+  }
+  store(C); calc();
+}
+function blankCfg(){
+  return {fee:0,ad:0,tax:0,shipC:0,shipL:0,pof:0,ret:0,target:0,floor:0,
+          rUnp:1,rFast:1,rExp:1,rSlow:1};
+}
+function showApp(){
+  $('gate').className=''; $('app').className='on';
+  $('badge').textContent='MY RATES';
+  fillFields(); build(); calc();
+}
+
+// ---- math ----
+function keep(sold,adRate){
+  return sold-(((C.fee/100)+adRate)*(sold+C.shipC)*(1+C.tax/100)+C.pof)+(C.shipC-C.shipL)-C.ret;
+}
+function build(){
+  if($('listChips').children.length) return;
+  LIST_CHIPS.forEach(function(v){
+    var d=document.createElement('div'); d.className='chip'; d.textContent=v.toFixed(2);
+    d.onclick=function(){$('list').value=v.toFixed(2);calc();}; $('listChips').appendChild(d);
+  });
+  COST_CHIPS.forEach(function(v){
+    var d=document.createElement('div'); d.className='chip'; d.textContent='$'+v;
+    d.onclick=function(){$('cost').value=v;calc();}; $('costChips').appendChild(d);
+  });
+}
+function mark(el,chips,val){
+  for(var i=0;i<el.children.length;i++) el.children[i].classList.toggle('on',Math.abs(chips[i]-val)<0.005);
+}
+function numIn(id){var v=parseFloat(($(id).value+'').replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
+
+function calc(){
+  if(!C) return;
+  var list=numIn('list'), cost=numIn('cost'), ad=C.ad/100;
+  var hero=$('hero'), rg=$('range'), w=$('warn');
+  mark($('listChips'),LIST_CHIPS,list); mark($('costChips'),COST_CHIPS,cost);
+
+  if(!(list>0)){
+    hero.className='hero idle'; $('hState').textContent='Max buy';
+    $('hNum').textContent='$—'; $('hCap').textContent=''; $('hSub').textContent='Enter a list price.';
+    rg.className='range'; w.className='warn'; return;
+  }
+  var kExp=keep(list*C.rExp,ad);
+  var core=kExp-C.target, byFloor=kExp-C.floor, byLoss=keep(list*C.rSlow,ad);
+  var lossBound=byLoss<byFloor, walk=Math.min(byFloor,byLoss);
+
+  $('hNum').textContent = walk>0?money(walk):'—';
+  $('hCap').textContent = walk>0?'Max buy — walk above this':'';
+
+  if(!(cost>0)){
+    hero.className='hero idle'; $('hState').textContent='Max buy';
+    if(walk<=0){ $('hNum').textContent='PASS';
+      $('hSub').innerHTML='Nothing clears your '+money(C.floor)+' floor at this list price.';
+    } else if(core<=0){
+      $('hSub').innerHTML='<b>Feeder only</b> at this list price — it can\'t reach '+
+        money(C.target)+' net at any tag price.';
+    } else {
+      $('hSub').innerHTML='Core buy at or under <b>'+money(core)+'</b>. Between there and '+
+        money(walk)+' it\'s a feeder.'+(lossBound?' Capped so it can\'t lose if it sits.':'');
+    }
+    rg.className='range'; w.className='warn'; return;
+  }
+
+  var rows=[['U',C.rUnp,0],['F',C.rFast,ad],['E',C.rExp,ad],['S',C.rSlow,ad]], pe=0, ps=0;
+  rows.forEach(function(r){
+    var p=keep(list*r[1],r[2])-cost;
+    if(r[0]==='E')pe=p; if(r[0]==='S')ps=p;
+    $('p'+r[0]).textContent=money(p);
+    $('m'+r[0]).textContent=(p/cost).toFixed(1)+'x';
+    $('p'+r[0]).style.color=p>=C.target?'var(--green)':p>=C.floor?'var(--amber)':'var(--red)';
+  });
+  rg.className='range on';
+
+  if(cost<=core){
+    hero.className='hero core'; $('hState').textContent='CORE BUY';
+    $('hSub').innerHTML='Your '+money(cost)+' tag nets <b>'+money(pe)+'</b> expected — clears the '+
+      money(C.target)+' target.';
+  } else if(cost<=walk){
+    hero.className='hero feed'; $('hState').textContent='FEEDER';
+    $('hSub').innerHTML='Your '+money(cost)+' tag nets <b>'+money(pe)+'</b> expected — under '+
+      money(C.target)+', above the '+money(C.floor)+' floor. Only worth a slot if it turns fast. Keep near 1 in 4.';
+  } else {
+    hero.className='hero pass'; $('hState').textContent='PASS';
+    $('hSub').innerHTML='Your '+money(cost)+' tag is over the max buy. Nets <b>'+money(pe)+'</b> expected.';
+  }
+  if(ps<0 && cost<=walk){
+    w.className='warn on';
+    w.innerHTML='<b>Downside:</b> if this sits past 180 days it turns into a '+money(ps)+' loss.';
+  } else w.className='warn';
+}
+
+// ---- wiring ----
+$('load').onclick=function(){
+  var t=($('code').value||'').trim().replace(/\s+/g,'');
+  try{
+    var o=JSON.parse(decodeURIComponent(escape(atob(t))));
+    if(typeof o.fee!=='number') throw 0;
+    C=o; store(C); $('err').className='err'; showApp();
+  }catch(e){ $('err').className='err on'; }
+};
+$('manual').onclick=function(){
+  C=blankCfg(); store(C); showApp();
+  var d=document.querySelector('details'); if(d) d.open=true;
+};
+$('copy').onclick=function(){
+  var s=btoa(unescape(encodeURIComponent(JSON.stringify(C))));
+  var done=function(){ $('copied').className='ok on'; setTimeout(function(){$('copied').className='ok';},2500); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,done); }
+  else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta);
+         ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+};
+['list','cost'].forEach(function(id){ $(id).addEventListener('input',calc); });
+for(var id in FIELDS){ $(id).addEventListener('input',readFields); }
+
+C=load();
+if(C){ showApp(); } else { $('gate').className='on'; }
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+</script>
+</body>
+</html>
