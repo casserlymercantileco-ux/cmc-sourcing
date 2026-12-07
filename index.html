@@ -99,6 +99,12 @@ details[open] summary::after{content:"−"}
 .set input{width:84px;background:var(--card2);border:1px solid var(--line);
   border-radius:8px;padding:7px 9px;font-size:15px;font-weight:600;
   text-align:right;color:var(--txt);outline:0}
+.clrbtn{background:var(--card2);border:1px solid var(--line);color:var(--dim);
+  border-radius:7px;padding:5px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.clrbtn:active{background:#2c3342;color:var(--txt)}
+.h-tip.over{background:#1c2230;border-color:#3d5a7a}
+.h-tip.over b{color:#8ab4e0}
+.h-tip.over span{color:#9fb3c9}
 .qhint{font-size:11.5px;color:#6b7383;margin-top:9px;line-height:1.45}
 .mk{color:#6fb3c9;font-size:11px;font-weight:600;margin-left:7px}
 .rrow.sel{background:#1f2530;margin:0 -14px;padding-left:14px;padding-right:14px}
@@ -157,7 +163,10 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
 
 <header>
   <h1>SOURCING</h1>
-  <span class="badge" id="badge">—</span>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="clr" class="clrbtn">Clear</button>
+    <span class="badge" id="badge">—</span>
+  </div>
 </header>
 
 <!-- first-run setup -->
@@ -352,16 +361,21 @@ function renderHist(m,list){
     H+='<div class="h-sub">range $'+m.lo.toFixed(0)+' to $'+m.hi.toFixed(0)+
        (m.oldest?' \u00b7 oldest active '+m.oldest+'d':'')+'</div>';
   }
-  if(list>0 && m.medPrice!==null && m.medPrice>list*1.12){
-    var better=null;
-    for(var i=0;i<LIST_CHIPS.length;i++){ if(LIST_CHIPS[i]>=m.medPrice*0.92){ better=LIST_CHIPS[i]; break; } }
-    H+='<div class="h-tip"><b>You picked '+money(list)+' \u2014 these sell at $'+m.medPrice.toFixed(0)+'</b>';
-    if(better){
-      var k=keep(better*ratio(tierOf(m)),C.ad/100);
-      var w=Math.min(k-C.floor, keep(better*C.rSlow,C.ad/100));
-      H+='<span>Try $'+better.toFixed(2)+' \u2192 max buy '+money(w)+'</span>';
+  if(list>0 && m.medPrice!==null){
+    var rt=ratio(tierOf(m)), implied=list*rt;
+    var want=Math.round((m.medPrice/rt)/10)*10-0.01;
+    if(want<9.99) want=9.99;
+    var kw=keep(want*rt,C.ad/100);
+    var ww=Math.min(kw-C.floor, keep(want*C.rSlow,C.ad/100));
+    if(m.medPrice>implied*1.12){
+      H+='<div class="h-tip"><b>At '+money(list)+' you\u2019d net about $'+implied.toFixed(0)+
+         ' \u2014 these sell at $'+m.medPrice.toFixed(0)+'</b>'+
+         '<span>List around $'+want.toFixed(2)+' to land there \u2192 max buy '+money(ww)+'</span></div>';
+    } else if(m.medPrice<implied*0.88){
+      H+='<div class="h-tip over"><b>'+money(list)+' may be steep \u2014 these sell at $'+
+         m.medPrice.toFixed(0)+'</b>'+
+         '<span>$'+want.toFixed(2)+' is closer to what you actually get \u2192 max buy '+money(ww)+'</span></div>';
     }
-    H+='</div>';
   }
   if(m.recent.length){
     H+='<div class="h-sec"><div class="h-sechd">YOUR RECENT SALES</div>';
@@ -466,6 +480,8 @@ $('copy').onclick=function(){
          ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
 };
 ['list','cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
+$('clr').onclick=function(){ $('list').value=''; $('cost').value=''; $('q').value=''; calc();
+  window.scrollTo(0,0); };
 fetch('history.json').then(function(r){return r.json();}).then(function(j){
   for(var i=0;i<j.sold.length;i++) j.sold[i][4]=j.sold[i][0].toLowerCase();
   for(var k=0;k<j.active.length;k++) j.active[k][2]=j.active[k][0].toLowerCase();
