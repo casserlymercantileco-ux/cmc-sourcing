@@ -1,5 +1,5 @@
-var C='cmc-sourcing-v1';
-var FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png'];
+var C='cmc-sourcing-v2';
+var FILES=['./','./index.html','./manifest.json','./history.json','./icon-180.png','./icon-512.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(function(c){return c.addAll(FILES).catch(function(){});}));

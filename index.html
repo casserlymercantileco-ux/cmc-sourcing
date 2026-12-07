@@ -99,6 +99,35 @@ details[open] summary::after{content:"−"}
 .set input{width:84px;background:var(--card2);border:1px solid var(--line);
   border-radius:8px;padding:7px 9px;font-size:15px;font-weight:600;
   text-align:right;color:var(--txt);outline:0}
+.qhint{font-size:11.5px;color:#6b7383;margin-top:9px;line-height:1.45}
+.mk{color:#6fb3c9;font-size:11px;font-weight:600;margin-left:7px}
+.rrow.sel{background:#1f2530;margin:0 -14px;padding-left:14px;padding-right:14px}
+.hist{display:none;background:#161d22;border:1px solid #2f5b6b;border-radius:14px;
+  padding:12px 13px;margin-bottom:12px}
+.hist.on{display:block}
+.hist.sits{background:#2a1a12;border-color:#7a4420}
+.h-top{display:flex;justify-content:space-between;align-items:baseline}
+.h-lab{font-size:11px;font-weight:700;letter-spacing:.09em;color:#6fb3c9}
+.hist.sits .h-lab{color:#e08a4a}
+.h-cnt{font-size:11.5px;color:var(--dim)}
+.h-flag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;
+  padding:3px 8px;border-radius:5px;margin-top:8px}
+.h-flag.fast{background:#14301d;color:#8ee6a8}
+.h-flag.slow{background:#7a3520;color:#ffd9c4}
+.h-line{color:var(--txt);font-size:16px;font-weight:700;margin-top:8px}
+.h-sub{color:var(--dim);font-size:11.5px;margin-top:2px}
+.h-tip{margin-top:10px;padding:9px 10px;background:#2a2210;border:1px solid #6b5120;border-radius:9px}
+.h-tip b{color:var(--amber);font-weight:700;font-size:12.5px;display:block}
+.h-tip span{color:#d4b483;font-size:11.5px;display:block;margin-top:2px;line-height:1.45}
+.h-sec{margin-top:11px;padding-top:10px;border-top:1px solid #253038}
+.hist.sits .h-sec{border-top-color:#3d2a1c}
+.h-sechd{font-size:11px;font-weight:700;letter-spacing:.08em;color:#6b7383;margin-bottom:7px}
+.h-cat{display:flex;justify-content:space-between;font-size:12px;color:#cdd4e0;padding:3px 0}
+.h-cat em{font-style:normal;color:#6b7383;font-size:11px}
+.h-sale{margin-bottom:9px}
+.h-sale .p{font-size:12.5px;font-weight:700}
+.h-sale .d{font-size:11.5px;color:var(--dim)}
+.h-sale .t{color:#aab2c0;font-size:11.5px;line-height:1.4;margin-top:1px}
 .note{font-size:11.5px;color:#6b7383;line-height:1.55;padding:11px 0 14px}
 .btn{display:block;width:100%;background:var(--card2);border:1px solid var(--line);
   color:var(--txt);border-radius:10px;padding:11px;font-size:13px;font-weight:600;
@@ -171,22 +200,32 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
 
   <div class="range" id="range">
     <div class="rrow">
-      <div><div class="rname">Sells unpromoted</div><div class="rdays">0–7 days · no ad fee</div></div>
+      <div><div class="rname">Sells unpromoted<span class="mk" id="kU"></span></div><div class="rdays">0–7 days · no ad fee</div></div>
       <div class="rright"><span class="rprof" id="pU"></span><span class="rmult" id="mU"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Sells fast</div><div class="rdays">8–45 days</div></div>
+      <div><div class="rname">Sells fast<span class="mk" id="kF"></span></div><div class="rdays">8–45 days</div></div>
       <div class="rright"><span class="rprof" id="pF"></span><span class="rmult" id="mF"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Expected</div><div class="rdays">91–120 days</div></div>
+      <div><div class="rname">Expected<span class="mk" id="kE"></span></div><div class="rdays">91–120 days</div></div>
       <div class="rright"><span class="rprof" id="pE"></span><span class="rmult" id="mE"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Sells slow</div><div class="rdays">181+ days</div></div>
+      <div><div class="rname">Sells slow<span class="mk" id="kS"></span></div><div class="rdays">181+ days</div></div>
       <div class="rright"><span class="rprof" id="pS"></span><span class="rmult" id="mS"></span></div>
     </div>
   </div>
+
+  <label for="q">What is it</label>
+  <div class="field">
+    <div class="inrow">
+      <input id="q" class="big" style="font-size:17px" type="text" placeholder="brand or keywords — optional" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="qhint" class="qhint">Leave blank and the app uses your overall average timing.</div>
+  </div>
+
+  <div class="hist" id="hist"></div>
 
   <details>
     <summary>My numbers</summary>
@@ -264,6 +303,81 @@ function mark(el,chips,val){
 }
 function numIn(id){var v=parseFloat(($(id).value+'').replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
 
+var HIST=null, M=null;
+
+function med(a){ if(!a.length) return null; var s=a.slice().sort(function(x,y){return x-y;});
+  var i=Math.floor(s.length/2); return s.length%2?s[i]:(s[i-1]+s[i])/2; }
+function toks(q){ return (q||'').toLowerCase().split(/\s+/).filter(function(t){return t.length>0;}); }
+function hit(t,ts){ for(var i=0;i<ts.length;i++){
+    var re=new RegExp('\\b'+ts[i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if(!re.test(t)) return false; } return true; }
+
+function search(q){
+  var ts=toks(q);
+  if(!HIST || ts.length===0) return null;
+  var sold=[], act=0, oldest=0;
+  for(var i=0;i<HIST.sold.length;i++){ if(hit(HIST.sold[i][4],ts)) sold.push(HIST.sold[i]); }
+  for(var j=0;j<HIST.active.length;j++){ var a=HIST.active[j];
+    if(hit(a[2],ts)){ act++; if(a[1]&&a[1]>oldest) oldest=a[1]; } }
+  if(!sold.length && !act) return null;
+  var prices=sold.map(function(r){return r[1];});
+  var days=sold.filter(function(r){return r[2]!==null;}).map(function(r){return r[2];});
+  sold.sort(function(x,y){ return (y[3]||'').localeCompare(x[3]||''); });
+  return { n:sold.length, active:act, oldest:oldest,
+           medPrice:med(prices), medDays:med(days), nDays:days.length,
+           lo:prices.length?Math.min.apply(null,prices):0,
+           hi:prices.length?Math.max.apply(null,prices):0,
+           recent:sold.slice(0,4) };
+}
+function tierOf(m){
+  if(!m || m.medDays===null || m.nDays<3) return 'E';
+  if(m.medDays<=45) return 'F';
+  if(m.medDays<=120) return 'E';
+  return 'S';
+}
+function ratio(t){ return t==='F'?C.rFast:(t==='S'?C.rSlow:C.rExp); }
+
+function renderHist(m,list){
+  var el=$('hist');
+  if(!m){ el.className='hist'; el.innerHTML=''; return; }
+  var sits=(m.nDays>=8 && m.medDays!==null && m.medDays>=90);
+  var fast=(m.nDays>=8 && m.medDays!==null && m.medDays<=30);
+  var H='<div class="h-top"><span class="h-lab">YOUR HISTORY</span><span class="h-cnt">'+
+        m.n+' sold'+(m.active?' \u00b7 '+m.active+' active':'')+'</span></div>';
+  if(fast) H+='<div class="h-flag fast">MOVES FAST</div>';
+  if(sits) H+='<div class="h-flag slow">THESE SIT</div>';
+  if(m.medPrice!==null){
+    H+='<div class="h-line">Sells for $'+m.medPrice.toFixed(0)+
+       (m.medDays!==null?' in '+Math.round(m.medDays)+' days':'')+'</div>';
+    H+='<div class="h-sub">range $'+m.lo.toFixed(0)+' to $'+m.hi.toFixed(0)+
+       (m.oldest?' \u00b7 oldest active '+m.oldest+'d':'')+'</div>';
+  }
+  if(list>0 && m.medPrice!==null && m.medPrice>list*1.12){
+    var better=null;
+    for(var i=0;i<LIST_CHIPS.length;i++){ if(LIST_CHIPS[i]>=m.medPrice*0.92){ better=LIST_CHIPS[i]; break; } }
+    H+='<div class="h-tip"><b>You picked '+money(list)+' \u2014 these sell at $'+m.medPrice.toFixed(0)+'</b>';
+    if(better){
+      var k=keep(better*ratio(tierOf(m)),C.ad/100);
+      var w=Math.min(k-C.floor, keep(better*C.rSlow,C.ad/100));
+      H+='<span>Try $'+better.toFixed(2)+' \u2192 max buy '+money(w)+'</span>';
+    }
+    H+='</div>';
+  }
+  if(m.recent.length){
+    H+='<div class="h-sec"><div class="h-sechd">YOUR RECENT SALES</div>';
+    for(var k2=0;k2<m.recent.length;k2++){ var r2=m.recent[k2];
+      var col=r2[2]===null?'#cdd4e0':(r2[2]<=45?'var(--green)':(r2[2]>=120?'var(--red)':'var(--amber)'));
+      H+='<div class="h-sale"><div><span class="p" style="color:'+col+'">$'+r2[1].toFixed(2)+'</span>'+
+         (r2[2]!==null?'<span class="d"> \u00b7 '+r2[2]+' days</span>':'')+'</div><div class="t"></div></div>';
+    }
+    H+='</div>';
+  }
+  el.className='hist'+(sits?' sits':'')+' on';
+  el.innerHTML=H;
+  var tt=el.querySelectorAll('.h-sale .t');
+  for(var z=0;z<tt.length;z++) tt[z].textContent=m.recent[z][0];
+}
+
 function calc(){
   if(!C) return;
   var list=numIn('list'), cost=numIn('cost'), ad=C.ad/100;
@@ -275,7 +389,14 @@ function calc(){
     $('hNum').textContent='$—'; $('hCap').textContent=''; $('hSub').textContent='Enter a list price.';
     rg.className='range'; w.className='warn'; return;
   }
-  var kExp=keep(list*C.rExp,ad);
+  M=search($('q').value); var TIER=tierOf(M);
+  renderHist(M,list);
+  $('qhint').style.display = M?'none':'block';
+  var ORD=['U','F','E','S'];
+  for(var zz=0;zz<ORD.length;zz++) $('k'+ORD[zz]).textContent=(ORD[zz]===TIER?'\u25C0 using this':'');
+  var rws=$('range').querySelectorAll('.rrow');
+  for(var zy=0;zy<rws.length;zy++) rws[zy].classList.toggle('sel',ORD[zy]===TIER);
+  var kExp=keep(list*ratio(TIER),ad);
   var core=kExp-C.target, byFloor=kExp-C.floor, byLoss=keep(list*C.rSlow,ad);
   var lossBound=byLoss<byFloor, walk=Math.min(byFloor,byLoss);
 
@@ -299,7 +420,7 @@ function calc(){
   var rows=[['U',C.rUnp,0],['F',C.rFast,ad],['E',C.rExp,ad],['S',C.rSlow,ad]], pe=0, ps=0;
   rows.forEach(function(r){
     var p=keep(list*r[1],r[2])-cost;
-    if(r[0]==='E')pe=p; if(r[0]==='S')ps=p;
+    if(r[0]===TIER)pe=p; if(r[0]==='S')ps=p;
     $('p'+r[0]).textContent=money(p);
     $('m'+r[0]).textContent=(p/cost).toFixed(1)+'x';
     $('p'+r[0]).style.color=p>=C.target?'var(--green)':p>=C.floor?'var(--amber)':'var(--red)';
@@ -344,7 +465,12 @@ $('copy').onclick=function(){
   else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta);
          ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
 };
-['list','cost'].forEach(function(id){ $(id).addEventListener('input',calc); });
+['list','cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
+fetch('history.json').then(function(r){return r.json();}).then(function(j){
+  for(var i=0;i<j.sold.length;i++) j.sold[i][4]=j.sold[i][0].toLowerCase();
+  for(var k=0;k<j.active.length;k++) j.active[k][2]=j.active[k][0].toLowerCase();
+  HIST=j; calc();
+}).catch(function(){});
 for(var id in FIELDS){ $(id).addEventListener('input',readFields); }
 
 C=load();
