@@ -252,6 +252,9 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
     <div class="set"><span>Ratio · expected</span><input id="sRE" type="text" inputmode="decimal"></div>
     <div class="set"><span>Ratio · slow</span><input id="sRS" type="text" inputmode="decimal"></div>
     <button class="btn" id="copy">Copy my setup code</button>
+    <textarea id="code2" placeholder="Paste a new setup code to replace these" autocomplete="off" spellcheck="false" style="min-height:62px;margin-top:4px"></textarea>
+    <div class="err" id="err2">That code didn't read.</div>
+    <button class="btn" id="load2">Load new code</button>
     <div class="ok" id="copied">Copied. Keep it somewhere safe.</div>
     <div class="note">Saved on this device only. Nothing is sent anywhere, and this page holds no
     numbers of its own — if you clear Safari data, paste your code again.</div>
@@ -336,7 +339,7 @@ function search(q){
            medPrice:med(prices), medDays:med(days), nDays:days.length,
            lo:prices.length?Math.min.apply(null,prices):0,
            hi:prices.length?Math.max.apply(null,prices):0,
-           recent:sold.slice(0,4) };
+           recent:sold.slice(0,10) };
 }
 function tierOf(m){
   if(!m || m.medDays===null || m.nDays<3) return 'E';
@@ -368,13 +371,13 @@ function renderHist(m,list){
     var kw=keep(want*rt,C.ad/100);
     var ww=Math.min(kw-C.floor, keep(want*C.rSlow,C.ad/100));
     if(m.medPrice>implied*1.12){
-      H+='<div class="h-tip"><b>At '+money(list)+' you\u2019d net about $'+implied.toFixed(0)+
-         ' \u2014 these sell at $'+m.medPrice.toFixed(0)+'</b>'+
-         '<span>List around $'+want.toFixed(2)+' to land there \u2192 max buy '+money(ww)+'</span></div>';
+      H+='<div class="h-tip"><b>At '+money(list)+' it\u2019d sell around $'+implied.toFixed(0)+
+         ' \u2014 yours go for $'+m.medPrice.toFixed(0)+'</b>'+
+         '<span>List $'+want.toFixed(2)+' to land there \u2192 max buy '+money(ww)+'</span></div>';
     } else if(m.medPrice<implied*0.88){
-      H+='<div class="h-tip over"><b>'+money(list)+' may be steep \u2014 these sell at $'+
-         m.medPrice.toFixed(0)+'</b>'+
-         '<span>$'+want.toFixed(2)+' is closer to what you actually get \u2192 max buy '+money(ww)+'</span></div>';
+      H+='<div class="h-tip over"><b>'+money(list)+' would need a $'+implied.toFixed(0)+
+         ' sale \u2014 yours go for $'+m.medPrice.toFixed(0)+'</b>'+
+         '<span>List $'+want.toFixed(2)+' to match \u2192 max buy '+money(ww)+'</span></div>';
     }
   }
   if(m.recent.length){
@@ -478,6 +481,13 @@ $('copy').onclick=function(){
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,done); }
   else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta);
          ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+};
+$('load2').onclick=function(){
+  var t=($('code2').value||'').trim().replace(/\s+/g,'');
+  try{ var o=JSON.parse(decodeURIComponent(escape(atob(t))));
+    if(typeof o.fee!=='number') throw 0;
+    C=o; store(C); fillFields(); $('err2').className='err'; $('code2').value=''; calc();
+  }catch(e){ $('err2').className='err on'; }
 };
 ['list','cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
 $('clr').onclick=function(){ $('list').value=''; $('cost').value=''; $('q').value=''; calc();
