@@ -1,4 +1,4 @@
-var C='cmc-sourcing-v7';
+var C='cmc-sourcing-v8';
 var FILES=['./','./index.html','./manifest.json','./history.json','./icon-180.png','./icon-512.png'];
 self.addEventListener('install',function(e){
   self.skipWaiting();

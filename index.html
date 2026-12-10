@@ -251,12 +251,14 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
     <div class="err" id="err2">That code didn't read.</div>
     <button class="btn" id="load2">Load new code</button>
     <div class="note">Saved on this device only. Nothing is sent anywhere, and this page holds no
-    numbers of its own — if you clear Safari data, paste your code again.</div>
+    numbers of its own — if you clear Safari data, paste your code again.<br>
+    App version <b id="verTag">—</b></div>
   </details>
 </div>
 
 </div>
 <script>
+var APPVER='v7';
 var KEY='cmc_cfg_v1';
 var COST_CHIPS=[5,6,7,8,9,10,11,12,13,15,18,20,25];
 var FIELDS={sTarget:'target',sFloor:'floor',sShipC:'shipC',sShipL:'shipL',sTax:'tax',
@@ -499,10 +501,23 @@ fetch('history.json').then(function(r){return r.json();}).then(function(j){
   HIST=j; calc();
 }).catch(function(){});
 
+try{ $('verTag').textContent=APPVER; }catch(e){}
 C=loadCfg();
 if(C){ showApp(); } else { $('gate').className='on'; }
 if('serviceWorker' in navigator){
-  window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      try{ reg.update(); }catch(e){}
+      setInterval(function(){ try{ reg.update(); }catch(e){} }, 60*60*1000);
+    }).catch(function(){});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    try{
+      if(sessionStorage.getItem('cmc_reloaded')) return;
+      sessionStorage.setItem('cmc_reloaded','1');
+    }catch(e){}
+    location.reload();
+  });
 }
 </script>
 </body>
