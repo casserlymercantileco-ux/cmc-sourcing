@@ -13,50 +13,47 @@
 <title>Sourcing Calculator</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --bg:#0f1115; --card:#1a1e26; --card2:#222733; --line:#2d333f;
-  --txt:#f2f4f8; --dim:#8b93a3;
-  --green:#4ade80; --amber:#fbbf24; --red:#f87171; --blue:#5b9bd5;
-}
+:root{--bg:#0f1115;--card:#1a1e26;--card2:#222733;--line:#2d333f;
+  --txt:#f2f4f8;--dim:#8b93a3;--green:#4ade80;--amber:#fbbf24;--red:#f87171}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
   font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 body{padding:max(12px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:460px;margin:0 auto}
-
-header{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 14px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
 h1{font-size:15px;font-weight:700;letter-spacing:.02em;margin:0}
 .badge{font-size:10px;color:var(--dim);border:1px solid var(--line);background:var(--card2);
   padding:3px 7px;border-radius:5px;font-weight:700;letter-spacing:.04em}
-
-label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;
-  text-transform:uppercase;color:var(--dim);margin:0 0 7px 2px}
-
-.field{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:12px 14px;margin-bottom:12px}
+.clrbtn{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:7px;
+  padding:5px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.clrbtn:active{background:#2c3342;color:var(--txt)}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 7px 2px}
+.field{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.field.hl{border-color:#3d6b96}
 .inrow{display:flex;align-items:center;gap:7px}
 .dollar{font-size:28px;font-weight:300;color:var(--dim);line-height:1}
-input[type=text].big{flex:1;width:100%;background:transparent;border:0;outline:0;
-  color:var(--txt);font-size:32px;font-weight:600;padding:0;line-height:1.15;
-  font-variant-numeric:tabular-nums;min-width:0}
+input[type=text].big{flex:1;width:100%;background:transparent;border:0;outline:0;color:var(--txt);
+  font-size:32px;font-weight:600;padding:0;line-height:1.15;font-variant-numeric:tabular-nums;min-width:0}
 input.big::placeholder{color:#434b5a;font-weight:500}
-
 .grid{display:grid;gap:6px;margin-top:11px}
-.g4{grid-template-columns:repeat(4,1fr)}
 .g5{grid-template-columns:repeat(5,1fr)}
-.chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);
-  border-radius:9px;padding:9px 2px;font-size:13px;font-weight:600;text-align:center;
-  cursor:pointer;font-variant-numeric:tabular-nums;user-select:none}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:9px;
+  padding:9px 2px;font-size:13px;font-weight:600;text-align:center;cursor:pointer;
+  font-variant-numeric:tabular-nums;user-select:none}
 .chip:active{background:#2c3342}
 .chip.on{background:#24405c;border-color:#3d6b96;color:#dbe9f7}
-
-.hero{border-radius:16px;padding:15px 16px 14px;margin-bottom:12px;
-  background:var(--card);border:1px solid var(--line);transition:background .12s,border-color .12s}
-.hero-state{font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1.15;
-  color:var(--dim);margin-bottom:2px}
+.listbox{background:#1c2230;border:1px solid #3d5a7a;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:none}
+.listbox.on{display:block}
+.lb-top{display:flex;justify-content:space-between;align-items:baseline}
+.lb-lab{color:#8ab4e0;font-size:11px;font-weight:700;letter-spacing:.08em}
+.lb-num{color:#dbe9f7;font-size:27px;font-weight:700}
+.lb-note{color:#8ea3bd;font-size:11.5px;margin-top:8px;line-height:1.45}
+.hero{border-radius:16px;padding:15px 16px 14px;margin-bottom:12px;background:var(--card);
+  border:1px solid var(--line);transition:background .12s,border-color .12s}
+.hero-state{font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1.15;color:var(--dim);margin-bottom:2px}
 .hero-num{font-size:52px;font-weight:700;line-height:1.02;letter-spacing:-.025em}
-.hero-cap{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--dim);margin-top:3px}
+.hero-cap{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-top:3px}
 .hero-sub{font-size:13px;color:#aab2c0;margin-top:8px;line-height:1.5}
 .hero-sub b{font-weight:700}
 .hero.idle .hero-num{color:#3c4454}
@@ -68,91 +65,62 @@ input.big::placeholder{color:#434b5a;font-weight:500}
 .hero.pass{background:linear-gradient(170deg,#301616,#1a1719);border-color:#6b2c2c}
 .hero.pass .hero-state,.hero.pass .hero-sub b{color:var(--red)}
 .hero.pass .hero-num{color:#c9ced8}
-
-.wifrow{display:flex;align-items:center;justify-content:space-between;
-  padding:12px 0 10px;border-top:1px solid #3d6b96;margin-top:2px}
-.wifleft{display:flex;align-items:center;gap:7px}
-.wiflab{font-size:14px;color:var(--txt)}
-.wifbox{display:inline-flex;align-items:center;gap:3px;background:#24405c;border:1px solid #3d6b96;
-  border-radius:8px;padding:4px 9px}
-.wifdol{color:#8fb6d9;font-size:14px}
-.wifbox input{width:62px;background:transparent;border:0;outline:0;color:#dbe9f7;
-  font-size:16px;font-weight:700;padding:0;font-variant-numeric:tabular-nums}
-.wifbox input::placeholder{color:#5c7f9f;font-weight:500}
-.h-line.tap{cursor:pointer;border-bottom:1px dashed #3d6b96;display:inline-block}
-.warn{background:#2a1f10;border:1px solid #5c4418;border-radius:11px;
-  padding:10px 12px;font-size:12.5px;line-height:1.5;color:#f3d79b;
-  margin-bottom:12px;display:none}
+.hrange{display:none;gap:18px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.09)}
+.hrange.on{display:flex}
+.hr-l{font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--dim)}
+.hr-v{font-size:21px;font-weight:700;margin-top:1px}
+.warn{background:#2a1f10;border:1px solid #5c4418;border-radius:11px;padding:10px 12px;
+  font-size:12.5px;line-height:1.5;color:#f3d79b;margin-bottom:12px;display:none}
 .warn.on{display:block}
-
-.range{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:4px 14px 10px;margin-bottom:12px;display:none}
+.range{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;
+  margin-bottom:12px;display:none}
 .range.on{display:block}
-.rrow{display:flex;align-items:center;justify-content:space-between;
-  padding:10px 0;border-bottom:1px solid #252b36}
+.rrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #252b36}
 .rrow:last-child{border-bottom:0}
+.rrow.sel{background:#1f2530;margin:0 -14px;padding-left:14px;padding-right:14px}
 .rname{font-size:14px;font-weight:600}
 .rdays{font-size:11px;color:var(--dim);margin-top:1px}
+.mk{background:#2d333f;color:#aab2c0;font-size:10px;font-weight:700;letter-spacing:.06em;
+  padding:2px 6px;border-radius:4px;margin-left:5px}
 .rright{display:flex;align-items:baseline;gap:9px}
 .rprof{font-size:19px;font-weight:700}
 .rmult{font-size:12px;color:var(--dim);min-width:36px;text-align:right}
-
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;
-  padding:0 14px;margin-top:4px}
-summary{list-style:none;cursor:pointer;padding:13px 0;font-size:12px;font-weight:700;
-  letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"＋";float:right;font-weight:400;font-size:15px}
-details[open] summary::after{content:"−"}
-.set{display:flex;align-items:center;justify-content:space-between;
-  padding:8px 0;border-top:1px solid #252b36}
-.set span{font-size:13px;color:var(--dim)}
-.set input{width:84px;background:var(--card2);border:1px solid var(--line);
-  border-radius:8px;padding:7px 9px;font-size:15px;font-weight:600;
-  text-align:right;color:var(--txt);outline:0}
-.clrbtn{background:var(--card2);border:1px solid var(--line);color:var(--dim);
-  border-radius:7px;padding:5px 11px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
-.clrbtn:active{background:#2c3342;color:var(--txt)}
-.h-tip.over{background:#1c2230;border-color:#3d5a7a}
-.h-tip.over b{color:#8ab4e0}
-.h-tip.over span{color:#9fb3c9}
 .qhint{font-size:11.5px;color:#6b7383;margin-top:9px;line-height:1.45}
-.mk{color:#6fb3c9;font-size:11px;font-weight:600;margin-left:7px}
-.rrow.sel{background:#1f2530;margin:0 -14px;padding-left:14px;padding-right:14px}
-.hist{display:none;background:#161d22;border:1px solid #2f5b6b;border-radius:14px;
-  padding:12px 13px;margin-bottom:12px}
+.hist{display:none;background:#161d22;border:1px solid #2f5b6b;border-radius:14px;padding:12px 13px;margin-bottom:12px}
 .hist.on{display:block}
 .hist.sits{background:#2a1a12;border-color:#7a4420}
 .h-top{display:flex;justify-content:space-between;align-items:baseline}
 .h-lab{font-size:11px;font-weight:700;letter-spacing:.09em;color:#6fb3c9}
 .hist.sits .h-lab{color:#e08a4a}
 .h-cnt{font-size:11.5px;color:var(--dim)}
-.h-flag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;
-  padding:3px 8px;border-radius:5px;margin-top:8px}
+.h-flag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;padding:3px 8px;border-radius:5px;margin-top:8px}
 .h-flag.fast{background:#14301d;color:#8ee6a8}
 .h-flag.slow{background:#7a3520;color:#ffd9c4}
 .h-line{color:var(--txt);font-size:16px;font-weight:700;margin-top:8px}
+.h-line.tap{cursor:pointer;border-bottom:1px dashed #3d6b96;display:inline-block}
 .h-sub{color:var(--dim);font-size:11.5px;margin-top:2px}
-.h-tip{margin-top:10px;padding:9px 10px;background:#2a2210;border:1px solid #6b5120;border-radius:9px}
-.h-tip b{color:var(--amber);font-weight:700;font-size:12.5px;display:block}
-.h-tip span{color:#d4b483;font-size:11.5px;display:block;margin-top:2px;line-height:1.45}
 .h-sec{margin-top:11px;padding-top:10px;border-top:1px solid #253038}
 .hist.sits .h-sec{border-top-color:#3d2a1c}
 .h-sechd{font-size:11px;font-weight:700;letter-spacing:.08em;color:#6b7383;margin-bottom:7px}
-.h-cat{display:flex;justify-content:space-between;font-size:12px;color:#cdd4e0;padding:3px 0}
-.h-cat em{font-style:normal;color:#6b7383;font-size:11px}
 .h-sale{margin-bottom:9px}
 .h-sale .p{font-size:12.5px;font-weight:700}
 .h-sale .d{font-size:11.5px;color:var(--dim)}
 .h-sale .t{color:#aab2c0;font-size:11.5px;line-height:1.4;margin-top:1px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px;margin-top:4px}
+summary{list-style:none;cursor:pointer;padding:13px 0;font-size:12px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";float:right;font-weight:400;font-size:15px}
+details[open] summary::after{content:"−"}
+.set{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #252b36}
+.set span{font-size:13px;color:var(--dim)}
+.set input{width:84px;background:var(--card2);border:1px solid var(--line);border-radius:8px;
+  padding:7px 9px;font-size:15px;font-weight:600;text-align:right;color:var(--txt);outline:0}
 .note{font-size:11.5px;color:#6b7383;line-height:1.55;padding:11px 0 14px}
-.btn{display:block;width:100%;background:var(--card2);border:1px solid var(--line);
-  color:var(--txt);border-radius:10px;padding:11px;font-size:13px;font-weight:600;
-  margin:10px 0 14px;cursor:pointer;font-family:inherit}
+.btn{display:block;width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:10px;padding:11px;font-size:13px;font-weight:600;margin:10px 0 14px;cursor:pointer;font-family:inherit}
 .btn:active{background:#2c3342}
 .btn.go{background:#1d3a52;border-color:#3d6b96;color:#dbe9f7}
-
-/* setup gate */
 #gate{display:none}
 #gate.on{display:block}
 #app{display:none}
@@ -161,8 +129,7 @@ details[open] summary::after{content:"−"}
 .gate-card h2{font-size:17px;margin:0 0 8px}
 .gate-card p{font-size:13px;color:var(--dim);line-height:1.55;margin:0 0 14px}
 textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
-  color:var(--txt);padding:11px;font-size:12px;font-family:ui-monospace,Menlo,monospace;
-  min-height:92px;outline:0;resize:vertical}
+  color:var(--txt);padding:11px;font-size:12px;font-family:ui-monospace,Menlo,monospace;min-height:92px;outline:0;resize:vertical}
 .err{color:var(--red);font-size:12.5px;margin-top:8px;display:none}
 .err.on{display:block}
 .ok{color:var(--green);font-size:12.5px;margin-top:8px;display:none}
@@ -180,7 +147,6 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
   </div>
 </header>
 
-<!-- first-run setup -->
 <div id="gate">
   <div class="gate-card">
     <h2>Load your numbers</h2>
@@ -193,20 +159,17 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
   </div>
 </div>
 
-<!-- calculator -->
 <div id="app">
-  <label for="list">List it at</label>
-  <div class="field">
+  <label for="comp">Comps sell for</label>
+  <div class="field hl">
     <div class="inrow"><span class="dollar">$</span>
-      <input id="list" class="big" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
-    <div class="grid g4" id="listChips"></div>
+      <input id="comp" class="big" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
   </div>
 
-  <div class="hero idle" id="hero">
-    <div class="hero-state" id="hState">Max buy</div>
-    <div class="hero-num" id="hNum">$—</div>
-    <div class="hero-cap" id="hCap"></div>
-    <div class="hero-sub" id="hSub">Enter a list price.</div>
+  <div class="listbox" id="listbox">
+    <div class="lb-top"><span class="lb-lab">SO LIST IT AT</span><span class="lb-num" id="lbNum">$—</span></div>
+    <div class="grid g5" id="listChips"></div>
+    <div class="lb-note" id="lbNote"></div>
   </div>
 
   <label for="cost">Tag price</label>
@@ -216,31 +179,35 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
     <div class="grid g5" id="costChips"></div>
   </div>
 
+  <div class="hero idle" id="hero">
+    <div class="hero-state" id="hState">Max buy</div>
+    <div class="hero-num" id="hNum">$—</div>
+    <div class="hero-cap" id="hCap"></div>
+    <div class="hero-sub" id="hSub">Enter what comps sell for.</div>
+    <div class="hrange" id="hRange">
+      <div><div class="hr-l">LIKELY</div><div class="hr-v" id="hrL"></div></div>
+      <div><div class="hr-l">IF IT SITS</div><div class="hr-v" id="hrS"></div></div>
+    </div>
+  </div>
+
   <div class="warn" id="warn"></div>
 
   <div class="range" id="range">
     <div class="rrow">
-      <div><div class="rname">Sells unpromoted<span class="mk" id="kU"></span></div><div class="rdays">0–7 days · no ad fee</div></div>
+      <div><div class="rname">Sells unpromoted<span class="mk" id="kU" style="display:none"></span></div><div class="rdays" id="dU">0–7 days · no ad fee</div></div>
       <div class="rright"><span class="rprof" id="pU"></span><span class="rmult" id="mU"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Sells fast<span class="mk" id="kF"></span></div><div class="rdays">8–45 days</div></div>
+      <div><div class="rname">Sells fast<span class="mk" id="kF" style="display:none"></span></div><div class="rdays" id="dF">8–45 days</div></div>
       <div class="rright"><span class="rprof" id="pF"></span><span class="rmult" id="mF"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Expected<span class="mk" id="kE"></span></div><div class="rdays">91–120 days</div></div>
+      <div><div class="rname">Expected<span class="mk" id="kE" style="display:none"></span></div><div class="rdays" id="dE">91–120 days</div></div>
       <div class="rright"><span class="rprof" id="pE"></span><span class="rmult" id="mE"></span></div>
     </div>
     <div class="rrow">
-      <div><div class="rname">Sells slow<span class="mk" id="kS"></span></div><div class="rdays">181+ days</div></div>
+      <div><div class="rname">Sells slow<span class="mk" id="kS" style="display:none"></span></div><div class="rdays" id="dS">181+ days</div></div>
       <div class="rright"><span class="rprof" id="pS"></span><span class="rmult" id="mS"></span></div>
-    </div>
-    <div class="wifrow">
-      <div class="wifleft">
-        <span class="wiflab">If it sells for</span>
-        <span class="wifbox"><span class="wifdol">$</span><input id="wif" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></span>
-      </div>
-      <div class="rright"><span class="rprof" id="pW"></span><span class="rmult" id="mW"></span></div>
     </div>
   </div>
 
@@ -270,10 +237,10 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
     <div class="set"><span>Ratio · expected</span><input id="sRE" type="text" inputmode="decimal"></div>
     <div class="set"><span>Ratio · slow</span><input id="sRS" type="text" inputmode="decimal"></div>
     <button class="btn" id="copy">Copy my setup code</button>
+    <div class="ok" id="copied">Copied. Keep it somewhere safe.</div>
     <textarea id="code2" placeholder="Paste a new setup code to replace these" autocomplete="off" spellcheck="false" style="min-height:62px;margin-top:4px"></textarea>
     <div class="err" id="err2">That code didn't read.</div>
     <button class="btn" id="load2">Load new code</button>
-    <div class="ok" id="copied">Copied. Keep it somewhere safe.</div>
     <div class="note">Saved on this device only. Nothing is sent anywhere, and this page holds no
     numbers of its own — if you clear Safari data, paste your code again.</div>
   </details>
@@ -282,70 +249,37 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
 </div>
 <script>
 var KEY='cmc_cfg_v1';
-var LIST_CHIPS=[29.99,39.99,49.99,59.99,69.99,79.99,89.99,99.99];
 var COST_CHIPS=[5,6,7,8,9,10,11,12,13,15,18,20,25];
 var FIELDS={sTarget:'target',sFloor:'floor',sShipC:'shipC',sShipL:'shipL',sTax:'tax',
-            sFee:'fee',sAd:'ad',sPof:'pof',sRet:'ret',
-            sRU:'rUnp',sRF:'rFast',sRE:'rExp',sRS:'rSlow'};
-var C=null;
+            sFee:'fee',sAd:'ad',sPof:'pof',sRet:'ret',sRU:'rUnp',sRF:'rFast',sRE:'rExp',sRS:'rSlow'};
+var C=null, HIST=null, M=null, LOV=null, LCHIPS=[];
 var $=function(id){return document.getElementById(id);};
 function money(v){return (v<0?"-":"")+"$"+Math.abs(v).toFixed(2);}
 function store(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
-function load(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function loadCfg(){try{var s=localStorage.getItem(KEY);return s?JSON.parse(s):null;}catch(e){return null;}}
+function numIn(id){var v=parseFloat(($(id).value+'').replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
+function snap5(x){var v=Math.round(x/5)*5-0.01; return v<9.99?9.99:v;}
 
-function fillFields(){
-  for(var id in FIELDS){ $(id).value = (C[FIELDS[id]]!==undefined && C[FIELDS[id]]!==null) ? C[FIELDS[id]] : ''; }
-}
-function readFields(){
-  for(var id in FIELDS){
-    var v=parseFloat(($(id).value+'').replace(/[^0-9.\-]/g,''));
-    C[FIELDS[id]] = isNaN(v)?0:v;
-  }
-  store(C); calc();
-}
-function blankCfg(){
-  return {fee:0,ad:0,tax:0,shipC:0,shipL:0,pof:0,ret:0,target:0,floor:0,
-          rUnp:1,rFast:1,rExp:1,rSlow:1};
-}
-function showApp(){
-  $('gate').className=''; $('app').className='on';
-  $('badge').textContent='MY RATES';
-  fillFields(); build(); calc();
-}
+function fillFields(){ for(var id in FIELDS){ var v=C[FIELDS[id]]; $(id).value=(v===undefined||v===null)?'':v; } }
+function readFields(){ for(var id in FIELDS){ var v=parseFloat(($(id).value+'').replace(/[^0-9.\-]/g,'')); C[FIELDS[id]]=isNaN(v)?0:v; } store(C); calc(); }
+function blankCfg(){ return {fee:0,ad:0,tax:0,shipC:0,shipL:0,pof:0,ret:0,target:0,floor:0,rUnp:1,rFast:1,rExp:1,rSlow:1}; }
+function showApp(){ $('gate').className=''; $('app').className='on'; $('badge').textContent='MY RATES'; fillFields(); buildChips(); calc(); }
 
-// ---- math ----
 function keep(sold,adRate){
   return sold-(((C.fee/100)+adRate)*(sold+C.shipC)*(1+C.tax/100)+C.pof)+(C.shipC-C.shipL)-C.ret;
 }
-function build(){
-  if($('listChips').children.length) return;
-  LIST_CHIPS.forEach(function(v){
-    var d=document.createElement('div'); d.className='chip'; d.textContent=v.toFixed(2);
-    d.onclick=function(){$('list').value=v.toFixed(2);calc();}; $('listChips').appendChild(d);
-  });
-  COST_CHIPS.forEach(function(v){
-    var d=document.createElement('div'); d.className='chip'; d.textContent='$'+v;
-    d.onclick=function(){$('cost').value=v;calc();}; $('costChips').appendChild(d);
-  });
-}
-function mark(el,chips,val){
-  for(var i=0;i<el.children.length;i++) el.children[i].classList.toggle('on',Math.abs(chips[i]-val)<0.005);
-}
-function numIn(id){var v=parseFloat(($(id).value+'').replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
-
-var HIST=null, M=null;
+function ratio(t){ return t==='U'?C.rUnp:(t==='F'?C.rFast:(t==='S'?C.rSlow:C.rExp)); }
 
 function med(a){ if(!a.length) return null; var s=a.slice().sort(function(x,y){return x-y;});
   var i=Math.floor(s.length/2); return s.length%2?s[i]:(s[i-1]+s[i])/2; }
 function toks(q){ return (q||'').toLowerCase().split(/\s+/).filter(function(t){return t.length>0;}); }
 function hit(t,ts){ for(var i=0;i<ts.length;i++){
-    var re=new RegExp('\\b'+ts[i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-    if(!re.test(t)) return false; } return true; }
+  var re=new RegExp('\\b'+ts[i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if(!re.test(t)) return false; } return true; }
 
 function search(q){
-  var ts=toks(q);
-  if(!HIST || ts.length===0) return null;
-  var sold=[], act=0, oldest=0;
+  var ts=toks(q); if(!HIST||ts.length===0) return null;
+  var sold=[],act=0,oldest=0;
   for(var i=0;i<HIST.sold.length;i++){ if(hit(HIST.sold[i][4],ts)) sold.push(HIST.sold[i]); }
   for(var j=0;j<HIST.active.length;j++){ var a=HIST.active[j];
     if(hit(a[2],ts)){ act++; if(a[1]&&a[1]>oldest) oldest=a[1]; } }
@@ -353,57 +287,58 @@ function search(q){
   var prices=sold.map(function(r){return r[1];});
   var days=sold.filter(function(r){return r[2]!==null;}).map(function(r){return r[2];});
   sold.sort(function(x,y){ return (y[3]||'').localeCompare(x[3]||''); });
-  return { n:sold.length, active:act, oldest:oldest,
-           medPrice:med(prices), medDays:med(days), nDays:days.length,
-           lo:prices.length?Math.min.apply(null,prices):0,
-           hi:prices.length?Math.max.apply(null,prices):0,
-           recent:sold.slice(0,10) };
+  return { n:sold.length, active:act, oldest:oldest, medPrice:med(prices), medDays:med(days),
+           nDays:days.length, lo:prices.length?Math.min.apply(null,prices):0,
+           hi:prices.length?Math.max.apply(null,prices):0, recent:sold.slice(0,10) };
 }
 function tierOf(m){
-  if(!m || m.medDays===null || m.nDays<3) return 'E';
+  if(!m||m.medDays===null||m.nDays<3) return 'E';
   if(m.medDays<=45) return 'F';
   if(m.medDays<=120) return 'E';
   return 'S';
 }
-function ratio(t){ return t==='F'?C.rFast:(t==='S'?C.rSlow:C.rExp); }
 
-function renderHist(m,list){
+function buildChips(){
+  if($('costChips').children.length) return;
+  COST_CHIPS.forEach(function(v){
+    var d=document.createElement('div'); d.className='chip'; d.textContent='$'+v;
+    d.onclick=function(){ $('cost').value=v; calc(); }; $('costChips').appendChild(d);
+  });
+}
+function renderListChips(sugg){
+  var base=Math.round(sugg/5)*5, el=$('listChips');
+  LCHIPS=[]; el.innerHTML='';
+  for(var i=-2;i<=2;i++){
+    var v=base+i*5-0.01; if(v<9.99) continue;
+    LCHIPS.push(v);
+  }
+  LCHIPS.forEach(function(v){
+    var d=document.createElement('div'); d.className='chip'; d.textContent=v.toFixed(2);
+    d.onclick=function(){ LOV=v; calc(); }; el.appendChild(d);
+  });
+}
+
+function renderHist(m){
   var el=$('hist');
   if(!m){ el.className='hist'; el.innerHTML=''; return; }
-  var sits=(m.nDays>=8 && m.medDays!==null && m.medDays>=90);
-  var fast=(m.nDays>=8 && m.medDays!==null && m.medDays<=30);
+  var sits=(m.nDays>=8&&m.medDays!==null&&m.medDays>=90);
+  var fast=(m.nDays>=8&&m.medDays!==null&&m.medDays<=30);
   var H='<div class="h-top"><span class="h-lab">YOUR HISTORY</span><span class="h-cnt">'+
-        m.n+' sold'+(m.active?' \u00b7 '+m.active+' active':'')+'</span></div>';
+    m.n+' sold'+(m.active?' \u00b7 '+m.active+' active':'')+'</span></div>';
   if(fast) H+='<div class="h-flag fast">MOVES FAST</div>';
   if(sits) H+='<div class="h-flag slow">THESE SIT</div>';
   if(m.medPrice!==null){
-    H+='<div class="h-line tap" id="hfill" data-v="'+m.medPrice.toFixed(2)+'">Sells for $'+m.medPrice.toFixed(0)+
-       (m.medDays!==null?' in '+Math.round(m.medDays)+' days':'')+'</div>';
+    H+='<div class="h-line tap" id="hfill" data-v="'+m.medPrice.toFixed(2)+'">Sells for $'+
+       m.medPrice.toFixed(0)+(m.medDays!==null?' in '+Math.round(m.medDays)+' days':'')+'</div>';
     H+='<div class="h-sub">range $'+m.lo.toFixed(0)+' to $'+m.hi.toFixed(0)+
-       (m.oldest?' \u00b7 oldest active '+m.oldest+'d':'')+'</div>';
-  }
-  if(list>0 && m.medPrice!==null){
-    var rt=ratio(tierOf(m)), implied=list*rt;
-    var want=Math.round((m.medPrice/rt)/10)*10-0.01;
-    if(want<9.99) want=9.99;
-    var kw=keep(want*rt,C.ad/100);
-    var ww=Math.min(kw-C.floor, keep(want*C.rSlow,C.ad/100));
-    if(m.medPrice>implied*1.12){
-      H+='<div class="h-tip"><b>At '+money(list)+' it\u2019d sell around $'+implied.toFixed(0)+
-         ' \u2014 yours go for $'+m.medPrice.toFixed(0)+'</b>'+
-         '<span>List $'+want.toFixed(2)+' to land there \u2192 max buy '+money(ww)+'</span></div>';
-    } else if(m.medPrice<implied*0.88){
-      H+='<div class="h-tip over"><b>'+money(list)+' would need a $'+implied.toFixed(0)+
-         ' sale \u2014 yours go for $'+m.medPrice.toFixed(0)+'</b>'+
-         '<span>List $'+want.toFixed(2)+' to match \u2192 max buy '+money(ww)+'</span></div>';
-    }
+       (m.oldest?' \u00b7 oldest active '+m.oldest+'d':'')+' \u00b7 tap to use as your comp</div>';
   }
   if(m.recent.length){
     H+='<div class="h-sec"><div class="h-sechd">YOUR RECENT SALES</div>';
-    for(var k2=0;k2<m.recent.length;k2++){ var r2=m.recent[k2];
-      var col=r2[2]===null?'#cdd4e0':(r2[2]<=45?'var(--green)':(r2[2]>=120?'var(--red)':'var(--amber)'));
-      H+='<div class="h-sale"><div><span class="p" style="color:'+col+'">$'+r2[1].toFixed(2)+'</span>'+
-         (r2[2]!==null?'<span class="d"> \u00b7 '+r2[2]+' days</span>':'')+'</div><div class="t"></div></div>';
+    for(var k=0;k<m.recent.length;k++){ var r=m.recent[k];
+      var col=r[2]===null?'#cdd4e0':(r[2]<=45?'var(--green)':(r[2]>=120?'var(--red)':'var(--amber)'));
+      H+='<div class="h-sale"><div><span class="p" style="color:'+col+'">$'+r[1].toFixed(2)+'</span>'+
+         (r[2]!==null?'<span class="d"> \u00b7 '+r[2]+' days</span>':'')+'</div><div class="t"></div></div>';
     }
     H+='</div>';
   }
@@ -412,30 +347,54 @@ function renderHist(m,list){
   var tt=el.querySelectorAll('.h-sale .t');
   for(var z=0;z<tt.length;z++) tt[z].textContent=m.recent[z][0];
   var hf=$('hfill');
-  if(hf) hf.onclick=function(){ $('wif').value=hf.getAttribute('data-v'); calc(); };
+  if(hf) hf.onclick=function(){ $('comp').value=hf.getAttribute('data-v'); LOV=null; calc(); };
 }
 
 function calc(){
   if(!C) return;
-  var list=numIn('list'), cost=numIn('cost'), ad=C.ad/100;
-  var hero=$('hero'), rg=$('range'), w=$('warn');
-  mark($('listChips'),LIST_CHIPS,list); mark($('costChips'),COST_CHIPS,cost);
+  var comp=numIn('comp'), cost=numIn('cost'), ad=C.ad/100;
+  var hero=$('hero'), rg=$('range'), w=$('warn'), lb=$('listbox');
 
-  if(!(list>0)){
-    hero.className='hero idle'; $('hState').textContent='Max buy';
-    $('hNum').textContent='$—'; $('hCap').textContent=''; $('hSub').textContent='Enter a list price.';
-    rg.className='range'; w.className='warn'; return;
-  }
-  M=search($('q').value); var TIER=tierOf(M);
-  renderHist(M,list);
+  M=search($('q').value);
+  var TIER=tierOf(M);
+  renderHist(M);
   $('qhint').style.display = M?'none':'block';
-  var ORD=['U','F','E','S'];
-  for(var zz=0;zz<ORD.length;zz++) $('k'+ORD[zz]).textContent=(ORD[zz]===TIER?'\u25C0 using this':'');
-  var rws=$('range').querySelectorAll('.rrow');
-  for(var zy=0;zy<rws.length;zy++) rws[zy].classList.toggle('sel',ORD[zy]===TIER);
-  var kExp=keep(list*ratio(TIER),ad);
-  var core=kExp-C.target, byFloor=kExp-C.floor, byLoss=keep(list*C.rSlow,ad);
+
+  if(!(comp>0)){
+    hero.className='hero idle'; $('hState').textContent='Max buy';
+    $('hNum').textContent='$—'; $('hCap').textContent='';
+    $('hSub').textContent='Enter what comps sell for.';
+    $('hRange').className='hrange'; lb.className='listbox'; rg.className='range'; w.className='warn';
+    return;
+  }
+
+  var sugg=snap5(comp/ratio(TIER));
+  if(!LCHIPS.length || Math.abs(LCHIPS[Math.floor(LCHIPS.length/2)]-sugg)>0.011) renderListChips(sugg);
+  var list = (LOV!==null)?LOV:sugg;
+  lb.className='listbox on';
+  $('lbNum').textContent=money(list);
+  var pct=Math.round((1-ratio(TIER))*100);
+  $('lbNote').textContent = (LOV!==null && Math.abs(LOV-sugg)>0.011)
+    ? 'Your pick. '+money(sugg)+' is what lands at $'+comp.toFixed(0)+'.'
+    : 'Your discount at this speed is '+pct+'%, so '+money(list)+' lands near $'+comp.toFixed(0)+'.';
+  for(var ci=0;ci<LCHIPS.length;ci++) $('listChips').children[ci].classList.toggle('on',Math.abs(LCHIPS[ci]-list)<0.011);
+
+  var kT=keep(list*ratio(TIER),ad);
+  var core=kT-C.target, byFloor=kT-C.floor, byLoss=keep(list*C.rSlow,ad);
   var lossBound=byLoss<byFloor, walk=Math.min(byFloor,byLoss);
+
+  var ORD=['U','F','E','S'], DAYS={U:'0–7 days · no ad fee',F:'8–45 days',E:'91–120 days',S:'181+ days'};
+  for(var z=0;z<ORD.length;z++){
+    var t=ORD[z], sale=list*ratio(t);
+    $('d'+t).textContent='sells at '+money(sale)+' · '+DAYS[t];
+    var mk=$('k'+t), lab='';
+    if(t===TIER && t==='S') lab='LIKELY · AND THE FLOOR';
+    else if(t===TIER) lab='LIKELY';
+    else if(t==='S') lab='IF IT SITS';
+    mk.textContent=lab; mk.style.display=lab?'inline':'none';
+  }
+  var rws=$('range').querySelectorAll('.rrow');
+  for(var y=0;y<rws.length;y++) rws[y].classList.toggle('sel',ORD[y]===TIER);
 
   $('hNum').textContent = walk>0?money(walk):'—';
   $('hCap').textContent = walk>0?'Max buy — walk above this':'';
@@ -443,71 +402,65 @@ function calc(){
   if(!(cost>0)){
     hero.className='hero idle'; $('hState').textContent='Max buy';
     if(walk<=0){ $('hNum').textContent='PASS';
-      $('hSub').innerHTML='Nothing clears your '+money(C.floor)+' floor at this list price.';
+      $('hSub').innerHTML='Nothing clears your '+money(C.floor)+' floor at this price.';
     } else if(core<=0){
-      $('hSub').innerHTML='<b>Feeder only</b> at this list price — it can\'t reach '+
-        money(C.target)+' net at any tag price.';
+      $('hSub').innerHTML='<b>Feeder only</b> — it can\'t reach '+money(C.target)+' net here.';
     } else {
       $('hSub').innerHTML='Core buy at or under <b>'+money(core)+'</b>. Between there and '+
         money(walk)+' it\'s a feeder.'+(lossBound?' Capped so it can\'t lose if it sits.':'');
     }
-    rg.className='range'; w.className='warn'; return;
+    $('hRange').className='hrange'; rg.className='range'; w.className='warn'; return;
   }
 
-  var rows=[['U',C.rUnp,0],['F',C.rFast,ad],['E',C.rExp,ad],['S',C.rSlow,ad]], pe=0, ps=0;
-  rows.forEach(function(r){
-    var p=keep(list*r[1],r[2])-cost;
-    if(r[0]===TIER)pe=p; if(r[0]==='S')ps=p;
-    $('p'+r[0]).textContent=money(p);
-    $('m'+r[0]).textContent=(p/cost).toFixed(1)+'x';
-    $('p'+r[0]).style.color=p>=C.target?'var(--green)':p>=C.floor?'var(--amber)':'var(--red)';
-  });
-  var wv=parseFloat(($('wif').value+'').replace(/[^0-9.]/g,''));
-  if(!isNaN(wv) && wv>0){
-    var wp=keep(wv,ad)-cost;
-    $('pW').textContent=money(wp);
-    $('mW').textContent=(wp/cost).toFixed(1)+'x';
-    $('pW').style.color=wp>=C.target?'var(--green)':wp>=C.floor?'var(--amber)':'var(--red)';
-  } else { $('pW').textContent=''; $('mW').textContent=''; }
+  var pe=0, ps=0;
+  for(var q=0;q<ORD.length;q++){
+    var tt2=ORD[q], p=keep(list*ratio(tt2), tt2==='U'?0:ad)-cost;
+    if(tt2===TIER) pe=p; if(tt2==='S') ps=p;
+    $('p'+tt2).textContent=money(p);
+    $('m'+tt2).textContent=(p/cost).toFixed(1)+'x';
+    $('p'+tt2).style.color=p>=C.target?'var(--green)':p>=C.floor?'var(--amber)':'var(--red)';
+  }
   rg.className='range on';
+
+  $('hrL').textContent=money(pe);
+  $('hrL').style.color=pe>=C.target?'var(--green)':pe>=C.floor?'var(--amber)':'var(--red)';
+  $('hrS').textContent=money(ps);
+  $('hrS').style.color=ps>=C.target?'var(--green)':ps>=C.floor?'var(--amber)':'var(--red)';
+  $('hRange').className='hrange on';
 
   if(cost<=core){
     hero.className='hero core'; $('hState').textContent='CORE BUY';
-    $('hSub').innerHTML='Your '+money(cost)+' tag nets <b>'+money(pe)+'</b> expected — clears the '+
-      money(C.target)+' target.';
+    $('hSub').innerHTML='Your '+money(cost)+' tag clears the '+money(C.target)+' target.';
   } else if(cost<=walk){
     hero.className='hero feed'; $('hState').textContent='FEEDER';
-    $('hSub').innerHTML='Your '+money(cost)+' tag nets <b>'+money(pe)+'</b> expected — under '+
-      money(C.target)+', above the '+money(C.floor)+' floor. Only worth a slot if it turns fast. Keep near 1 in 4.';
+    $('hSub').innerHTML='Under '+money(C.target)+', above the '+money(C.floor)+
+      ' floor. Worth a slot only if it turns fast — keep near 1 in 4.';
   } else {
     hero.className='hero pass'; $('hState').textContent='PASS';
-    $('hSub').innerHTML='Your '+money(cost)+' tag is over the max buy. Nets <b>'+money(pe)+'</b> expected.';
+    $('hSub').innerHTML='Your '+money(cost)+' tag is over the max buy.';
   }
+
   if(ps<0 && cost<=walk){
     w.className='warn on';
     w.innerHTML='<b>Downside:</b> if this sits past 180 days it turns into a '+money(ps)+' loss.';
   } else w.className='warn';
 }
 
-// ---- wiring ----
 $('load').onclick=function(){
   var t=($('code').value||'').trim().replace(/\s+/g,'');
-  try{
-    var o=JSON.parse(decodeURIComponent(escape(atob(t))));
+  try{ var o=JSON.parse(decodeURIComponent(escape(atob(t))));
     if(typeof o.fee!=='number') throw 0;
     C=o; store(C); $('err').className='err'; showApp();
   }catch(e){ $('err').className='err on'; }
 };
-$('manual').onclick=function(){
-  C=blankCfg(); store(C); showApp();
-  var d=document.querySelector('details'); if(d) d.open=true;
-};
+$('manual').onclick=function(){ C=blankCfg(); store(C); showApp();
+  var d=document.querySelector('details'); if(d) d.open=true; };
 $('copy').onclick=function(){
   var s=btoa(unescape(encodeURIComponent(JSON.stringify(C))));
   var done=function(){ $('copied').className='ok on'; setTimeout(function(){$('copied').className='ok';},2500); };
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,done); }
   else { var ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta);
-         ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+    ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
 };
 $('load2').onclick=function(){
   var t=($('code2').value||'').trim().replace(/\s+/g,'');
@@ -516,19 +469,20 @@ $('load2').onclick=function(){
     C=o; store(C); fillFields(); $('err2').className='err'; $('code2').value=''; calc();
   }catch(e){ $('err2').className='err on'; }
 };
-['list','cost','q','wif'].forEach(function(id){ $(id).addEventListener('input',calc); });
-$('clr').onclick=function(){ $('list').value=''; $('cost').value=''; $('q').value=''; $('wif').value=''; calc();
-  window.scrollTo(0,0); };
+$('clr').onclick=function(){ $('comp').value=''; $('cost').value=''; $('q').value='';
+  LOV=null; LCHIPS=[]; $('listChips').innerHTML=''; calc(); window.scrollTo(0,0); };
+$('comp').addEventListener('input',function(){ LOV=null; calc(); });
+['cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
+for(var fid in FIELDS){ $(fid).addEventListener('input',readFields); }
+
 fetch('history.json').then(function(r){return r.json();}).then(function(j){
   for(var i=0;i<j.sold.length;i++) j.sold[i][4]=j.sold[i][0].toLowerCase();
   for(var k=0;k<j.active.length;k++) j.active[k][2]=j.active[k][0].toLowerCase();
   HIST=j; calc();
 }).catch(function(){});
-for(var id in FIELDS){ $(id).addEventListener('input',readFields); }
 
-C=load();
+C=loadCfg();
 if(C){ showApp(); } else { $('gate').className='on'; }
-
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
