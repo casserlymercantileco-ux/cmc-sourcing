@@ -69,6 +69,17 @@ input.big::placeholder{color:#434b5a;font-weight:500}
 .hero.pass .hero-state,.hero.pass .hero-sub b{color:var(--red)}
 .hero.pass .hero-num{color:#c9ced8}
 
+.wifrow{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0 10px;border-top:1px solid #3d6b96;margin-top:2px}
+.wifleft{display:flex;align-items:center;gap:7px}
+.wiflab{font-size:14px;color:var(--txt)}
+.wifbox{display:inline-flex;align-items:center;gap:3px;background:#24405c;border:1px solid #3d6b96;
+  border-radius:8px;padding:4px 9px}
+.wifdol{color:#8fb6d9;font-size:14px}
+.wifbox input{width:62px;background:transparent;border:0;outline:0;color:#dbe9f7;
+  font-size:16px;font-weight:700;padding:0;font-variant-numeric:tabular-nums}
+.wifbox input::placeholder{color:#5c7f9f;font-weight:500}
+.h-line.tap{cursor:pointer;border-bottom:1px dashed #3d6b96;display:inline-block}
 .warn{background:#2a1f10;border:1px solid #5c4418;border-radius:11px;
   padding:10px 12px;font-size:12.5px;line-height:1.5;color:#f3d79b;
   margin-bottom:12px;display:none}
@@ -224,6 +235,13 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
       <div><div class="rname">Sells slow<span class="mk" id="kS"></span></div><div class="rdays">181+ days</div></div>
       <div class="rright"><span class="rprof" id="pS"></span><span class="rmult" id="mS"></span></div>
     </div>
+    <div class="wifrow">
+      <div class="wifleft">
+        <span class="wiflab">If it sells for</span>
+        <span class="wifbox"><span class="wifdol">$</span><input id="wif" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></span>
+      </div>
+      <div class="rright"><span class="rprof" id="pW"></span><span class="rmult" id="mW"></span></div>
+    </div>
   </div>
 
   <label for="q">What is it</label>
@@ -359,7 +377,7 @@ function renderHist(m,list){
   if(fast) H+='<div class="h-flag fast">MOVES FAST</div>';
   if(sits) H+='<div class="h-flag slow">THESE SIT</div>';
   if(m.medPrice!==null){
-    H+='<div class="h-line">Sells for $'+m.medPrice.toFixed(0)+
+    H+='<div class="h-line tap" id="hfill" data-v="'+m.medPrice.toFixed(2)+'">Sells for $'+m.medPrice.toFixed(0)+
        (m.medDays!==null?' in '+Math.round(m.medDays)+' days':'')+'</div>';
     H+='<div class="h-sub">range $'+m.lo.toFixed(0)+' to $'+m.hi.toFixed(0)+
        (m.oldest?' \u00b7 oldest active '+m.oldest+'d':'')+'</div>';
@@ -393,6 +411,8 @@ function renderHist(m,list){
   el.innerHTML=H;
   var tt=el.querySelectorAll('.h-sale .t');
   for(var z=0;z<tt.length;z++) tt[z].textContent=m.recent[z][0];
+  var hf=$('hfill');
+  if(hf) hf.onclick=function(){ $('wif').value=hf.getAttribute('data-v'); calc(); };
 }
 
 function calc(){
@@ -442,6 +462,13 @@ function calc(){
     $('m'+r[0]).textContent=(p/cost).toFixed(1)+'x';
     $('p'+r[0]).style.color=p>=C.target?'var(--green)':p>=C.floor?'var(--amber)':'var(--red)';
   });
+  var wv=parseFloat(($('wif').value+'').replace(/[^0-9.]/g,''));
+  if(!isNaN(wv) && wv>0){
+    var wp=keep(wv,ad)-cost;
+    $('pW').textContent=money(wp);
+    $('mW').textContent=(wp/cost).toFixed(1)+'x';
+    $('pW').style.color=wp>=C.target?'var(--green)':wp>=C.floor?'var(--amber)':'var(--red)';
+  } else { $('pW').textContent=''; $('mW').textContent=''; }
   rg.className='range on';
 
   if(cost<=core){
@@ -489,8 +516,8 @@ $('load2').onclick=function(){
     C=o; store(C); fillFields(); $('err2').className='err'; $('code2').value=''; calc();
   }catch(e){ $('err2').className='err on'; }
 };
-['list','cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
-$('clr').onclick=function(){ $('list').value=''; $('cost').value=''; $('q').value=''; calc();
+['list','cost','q','wif'].forEach(function(id){ $(id).addEventListener('input',calc); });
+$('clr').onclick=function(){ $('list').value=''; $('cost').value=''; $('q').value=''; $('wif').value=''; calc();
   window.scrollTo(0,0); };
 fetch('history.json').then(function(r){return r.json();}).then(function(j){
   for(var i=0;i<j.sold.length;i++) j.sold[i][4]=j.sold[i][0].toLowerCase();
