@@ -48,6 +48,13 @@ input.big::placeholder{color:#434b5a;font-weight:500}
 .lb-top{display:flex;justify-content:space-between;align-items:baseline}
 .lb-lab{color:#8ab4e0;font-size:11px;font-weight:700;letter-spacing:.08em}
 .lb-num{color:#dbe9f7;font-size:27px;font-weight:700}
+.lb-edit{display:inline-flex;align-items:baseline;gap:2px;background:#24405c;
+  border:1px solid #3d6b96;border-radius:9px;padding:3px 10px}
+.lb-dol{color:#8fb6d9;font-size:17px;font-weight:600}
+.lb-edit input{width:88px;background:transparent;border:0;outline:0;color:#dbe9f7;
+  font-size:25px;font-weight:700;padding:0;text-align:right;font-variant-numeric:tabular-nums}
+.lb-edit input::placeholder{color:#5c7f9f}
+.lb-diverge{color:#f3d79b;font-size:11.5px;margin-top:7px;line-height:1.45}
 .lb-note{color:#8ea3bd;font-size:11.5px;margin-top:8px;line-height:1.45}
 .hero{border-radius:16px;padding:15px 16px 14px;margin-bottom:12px;background:var(--card);
   border:1px solid var(--line);transition:background .12s,border-color .12s}
@@ -167,9 +174,11 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
   </div>
 
   <div class="listbox" id="listbox">
-    <div class="lb-top"><span class="lb-lab">SO LIST IT AT</span><span class="lb-num" id="lbNum">$—</span></div>
+    <div class="lb-top"><span class="lb-lab">SO LIST IT AT</span>
+      <span class="lb-edit"><span class="lb-dol">$</span><input id="lbIn" type="text" inputmode="decimal" placeholder="—" autocomplete="off"></span></div>
     <div class="grid g5" id="listChips"></div>
     <div class="lb-note" id="lbNote"></div>
+    <div class="lb-diverge" id="lbDiv" style="display:none"></div>
   </div>
 
   <label for="cost">Tag price</label>
@@ -314,7 +323,7 @@ function renderListChips(sugg){
   }
   LCHIPS.forEach(function(v){
     var d=document.createElement('div'); d.className='chip'; d.textContent=v.toFixed(2);
-    d.onclick=function(){ LOV=v; calc(); }; el.appendChild(d);
+    d.onclick=function(){ LOV=v; $('lbIn').value=v.toFixed(2); calc(); }; el.appendChild(d);
   });
 }
 
@@ -370,13 +379,21 @@ function calc(){
 
   var sugg=snap5(comp/ratio(TIER));
   if(!LCHIPS.length || Math.abs(LCHIPS[Math.floor(LCHIPS.length/2)]-sugg)>0.011) renderListChips(sugg);
-  var list = (LOV!==null)?LOV:sugg;
+  var typed=parseFloat(($('lbIn').value+'').replace(/[^0-9.]/g,''));
+  var list = (!isNaN(typed)&&typed>0) ? typed : ((LOV!==null)?LOV:sugg);
   lb.className='listbox on';
-  $('lbNum').textContent=money(list);
+  if(document.activeElement!==$('lbIn')) $('lbIn').value=list.toFixed(2);
   var pct=Math.round((1-ratio(TIER))*100);
-  $('lbNote').textContent = (LOV!==null && Math.abs(LOV-sugg)>0.011)
+  var off=Math.abs(list-sugg)>0.011;
+  $('lbNote').textContent = off
     ? 'Your pick. '+money(sugg)+' is what lands at $'+comp.toFixed(0)+'.'
     : 'Your discount at this speed is '+pct+'%, so '+money(list)+' lands near $'+comp.toFixed(0)+'.';
+  var impl=list*ratio(TIER);
+  if(off && Math.abs(impl-comp)>=1){
+    $('lbDiv').textContent='Comps say $'+comp.toFixed(0)+' \u00b7 at '+money(list)+
+      ' you\u2019d get about $'+impl.toFixed(0);
+    $('lbDiv').style.display='block';
+  } else { $('lbDiv').style.display='none'; }
   for(var ci=0;ci<LCHIPS.length;ci++) $('listChips').children[ci].classList.toggle('on',Math.abs(LCHIPS[ci]-list)<0.011);
 
   var kT=keep(list*ratio(TIER),ad);
@@ -469,9 +486,10 @@ $('load2').onclick=function(){
     C=o; store(C); fillFields(); $('err2').className='err'; $('code2').value=''; calc();
   }catch(e){ $('err2').className='err on'; }
 };
-$('clr').onclick=function(){ $('comp').value=''; $('cost').value=''; $('q').value='';
+$('clr').onclick=function(){ $('comp').value=''; $('cost').value=''; $('q').value=''; $('lbIn').value='';
   LOV=null; LCHIPS=[]; $('listChips').innerHTML=''; calc(); window.scrollTo(0,0); };
-$('comp').addEventListener('input',function(){ LOV=null; calc(); });
+$('comp').addEventListener('input',function(){ LOV=null; $('lbIn').value=''; calc(); });
+$('lbIn').addEventListener('input',function(){ LOV=null; calc(); });
 ['cost','q'].forEach(function(id){ $(id).addEventListener('input',calc); });
 for(var fid in FIELDS){ $(fid).addEventListener('input',readFields); }
 
