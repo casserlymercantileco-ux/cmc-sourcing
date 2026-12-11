@@ -172,6 +172,9 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
     <div class="inrow"><span class="dollar">$</span>
       <input id="comp" class="big" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
   </div>
+  <div class="qhint" id="compHint">What a <b>comparable</b> one sells for — not the top sale.
+    If Terapeak's sold range spans more than about 10&times; low to high, the average is mixing
+    different items: pick the matching sales by eye.</div>
 
   <div class="listbox" id="listbox">
     <div class="lb-top"><span class="lb-lab">SO LIST IT AT</span>
@@ -258,7 +261,7 @@ textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-
 
 </div>
 <script>
-var APPVER='v7';
+var APPVER='v8';
 var KEY='cmc_cfg_v1';
 var COST_CHIPS=[5,6,7,8,9,10,11,12,13,15,18,20,25];
 var FIELDS={sTarget:'target',sFloor:'floor',sShipC:'shipC',sShipL:'shipL',sTax:'tax',
@@ -280,6 +283,18 @@ function keep(sold,adRate){
   return sold-(((C.fee/100)+adRate)*(sold+C.shipC)*(1+C.tax/100)+C.pof)+(C.shipC-C.shipL)-C.ret;
 }
 function ratio(t){ return t==='U'?C.rUnp:(t==='F'?C.rFast:(t==='S'?C.rSlow:C.rExp)); }
+// --- ask clamp -------------------------------------------------------------
+// The measured slow-tier ratios were taken off listings that were over-asked:
+// a low ratio records a pricing mistake, not a market. Inverting it to set the
+// ask reproduces the mistake, so the ask never assumes more than a 25% discount.
+// The whole tier curve is then scaled so the selected tier still lands on the
+// comp — the clamp changes the asking price, not where the item sells.
+// SCMAX stops a genuinely slow brand from having its downside scaled away: it
+// still gets a market ask, but it lands under the comp rather than on it.
+var ASKMIN=0.75, RMAX=0.80, SCMAX=1.20;
+function askRatio(t){ return Math.max(ratio(t),ASKMIN); }
+function rscale(T){ return Math.min(askRatio(T)/ratio(T),SCMAX); }
+function erat(t,T){ return Math.min(ratio(t)*rscale(T),RMAX); }
 
 function med(a){ if(!a.length) return null; var s=a.slice().sort(function(x,y){return x-y;});
   var i=Math.floor(s.length/2); return s.length%2?s[i]:(s[i-1]+s[i])/2; }
@@ -379,32 +394,37 @@ function calc(){
     return;
   }
 
-  var sugg=snap5(comp/ratio(TIER));
+  var sugg=snap5(comp/askRatio(TIER));
   if(!LCHIPS.length || Math.abs(LCHIPS[Math.floor(LCHIPS.length/2)]-sugg)>0.011) renderListChips(sugg);
   var typed=parseFloat(($('lbIn').value+'').replace(/[^0-9.]/g,''));
   var list = (!isNaN(typed)&&typed>0) ? typed : ((LOV!==null)?LOV:sugg);
   lb.className='listbox on';
   if(document.activeElement!==$('lbIn')) $('lbIn').value=list.toFixed(2);
-  var pct=Math.round((1-ratio(TIER))*100);
+  var pct=Math.round((1-erat(TIER,TIER))*100);
   var off=Math.abs(list-sugg)>0.011;
+  var impl=list*erat(TIER,TIER);
   $('lbNote').textContent = off
-    ? 'Your pick. '+money(sugg)+' is what lands at $'+comp.toFixed(0)+'.'
-    : 'Your discount at this speed is '+pct+'%, so '+money(list)+' lands near $'+comp.toFixed(0)+'.';
-  var impl=list*ratio(TIER);
+    ? 'Your pick. '+money(sugg)+' is the market ask here.'
+    : 'Market ask. Your usual discount here is '+pct+'%, so '+money(list)+
+      ' lands near $'+impl.toFixed(0)+'.';
   if(off && Math.abs(impl-comp)>=1){
     $('lbDiv').textContent='Comps say $'+comp.toFixed(0)+' \u00b7 at '+money(list)+
       ' you\u2019d get about $'+impl.toFixed(0);
     $('lbDiv').style.display='block';
+  } else if(!off && comp-impl>=Math.max(1,comp*0.05)){
+    $('lbDiv').textContent='This one sits \u00b7 expect about $'+impl.toFixed(0)+
+      ', not the $'+comp.toFixed(0)+' comp';
+    $('lbDiv').style.display='block';
   } else { $('lbDiv').style.display='none'; }
   for(var ci=0;ci<LCHIPS.length;ci++) $('listChips').children[ci].classList.toggle('on',Math.abs(LCHIPS[ci]-list)<0.011);
 
-  var kT=keep(list*ratio(TIER),ad);
-  var core=kT-C.target, byFloor=kT-C.floor, byLoss=keep(list*C.rSlow,ad);
+  var kT=keep(list*erat(TIER,TIER),ad);
+  var core=kT-C.target, byFloor=kT-C.floor, byLoss=keep(list*erat('S',TIER),ad);
   var lossBound=byLoss<byFloor, walk=Math.min(byFloor,byLoss);
 
   var ORD=['U','F','E','S'], DAYS={U:'0–7 days · no ad fee',F:'8–45 days',E:'91–120 days',S:'181+ days'};
   for(var z=0;z<ORD.length;z++){
-    var t=ORD[z], sale=list*ratio(t);
+    var t=ORD[z], sale=list*erat(t,TIER);
     $('d'+t).textContent='sells at '+money(sale)+' · '+DAYS[t];
     var mk=$('k'+t), lab='';
     if(t===TIER && t==='S') lab='LIKELY · AND THE FLOOR';
@@ -433,7 +453,7 @@ function calc(){
 
   var pe=0, ps=0;
   for(var q=0;q<ORD.length;q++){
-    var tt2=ORD[q], p=keep(list*ratio(tt2), tt2==='U'?0:ad)-cost;
+    var tt2=ORD[q], p=keep(list*erat(tt2,TIER), tt2==='U'?0:ad)-cost;
     if(tt2===TIER) pe=p; if(tt2==='S') ps=p;
     $('p'+tt2).textContent=money(p);
     $('m'+tt2).textContent=(p/cost).toFixed(1)+'x';
